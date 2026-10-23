@@ -3,6 +3,7 @@ import Background from "./components/Background";
 import Console, { copyText } from "./components/Console";
 import Ledger from "./components/Ledger";
 import Marquee from "./components/Marquee";
+import ReviewBrief from "./components/ReviewBrief";
 import Toasts from "./components/Toasts";
 import Workspace from "./components/Workspace";
 import { useBridge, type LinkStatus } from "./hooks/useBridge";
@@ -30,7 +31,7 @@ function Clock() {
   );
 }
 
-function TopBar({ bridge }: { bridge: ReturnType<typeof useBridge> }) {
+function TopBar({ bridge, onOpenReview }: { bridge: ReturnType<typeof useBridge>; onOpenReview: () => void }) {
   const [copied, setCopied] = useState(false);
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-ink-900/85 backdrop-blur-md">
@@ -67,6 +68,17 @@ function TopBar({ bridge }: { bridge: ReturnType<typeof useBridge> }) {
             <span className={`h-1.5 w-1.5 ${bridge.status === "linked" ? "bg-phos" : bridge.status === "error" ? "bg-ember" : "bg-glowamber animate-ledblink"}`} />
             {STATUS_WORD[bridge.status]}
           </span>
+          <button
+            onClick={onOpenReview}
+            className="flex items-center gap-1.5 border border-signal bg-signal/10 px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-signal transition-colors hover:bg-signal hover:text-ink-950"
+            title="Open the review brief — a shareable prompt for reviewers"
+          >
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M4 4h16v16H4z" />
+              <path d="M8 8h8M8 12h8M8 16h5" />
+            </svg>
+            <span className="hidden sm:inline">Review</span>
+          </button>
           {bridge.myId && (
             <button
               onClick={() => {
@@ -162,12 +174,13 @@ function Footer() {
 
 export default function App() {
   const bridge = useBridge();
+  const [reviewOpen, setReviewOpen] = useState(false);
 
   return (
     <div id="top" className="relative min-h-screen">
       <Background status={bridge.status} />
       <div className="relative z-10">
-        <TopBar bridge={bridge} />
+        <TopBar bridge={bridge} onOpenReview={() => setReviewOpen(true)} />
         <main>
           <Opening />
           <Console bridge={bridge} />
@@ -189,6 +202,7 @@ export default function App() {
         </main>
         <Footer />
       </div>
+      <ReviewBrief open={reviewOpen} onClose={() => setReviewOpen(false)} />
       <Toasts />
     </div>
   );
