@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { subscribeToasts, type ToastItem } from "../lib/toast";
 
 const toneStyle: Record<string, string> = {
-  ok: "border-phos/60 text-phos",
+  ok: "border-ice/60 text-ice",
   warn: "border-glowamber/60 text-glowamber",
   err: "border-ember/60 text-ember",
   info: "border-line text-fog",

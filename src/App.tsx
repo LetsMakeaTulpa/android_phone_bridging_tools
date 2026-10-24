@@ -42,7 +42,7 @@ function Clock() {
     return () => window.clearInterval(t);
   }, []);
   return (
-    <span className="font-mono text-[11px] tracking-widest text-moss">
+    <span className="font-mono text-[11px] tracking-widest text-slate">
       {now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
     </span>
   );
@@ -64,8 +64,6 @@ export default function App() {
   useEffect(() => {
     if (bridge.status === "linked") {
       addEvent("connection.linked", "info", "system", "confirmed", "Device paired successfully");
-    } else if (bridge.status === "ready" && bridge.peerInfo === null) {
-      // Only log if we were previously linked
     }
   }, [bridge.status]);
 
@@ -96,12 +94,12 @@ export default function App() {
         <header className="sticky top-0 z-40 border-b border-line bg-ink-900/90 backdrop-blur-md">
           <div className="mx-auto flex h-14 w-full items-center justify-between gap-3 px-4 sm:px-6">
             <div className="flex items-center gap-3">
-              <span className="flex h-7 w-7 items-center justify-center bg-signal text-ink-950">
+              <span className="flex h-7 w-7 items-center justify-center bg-ice text-ink-950">
                 <IconBolt size={16} />
               </span>
               <div>
                 <span className="font-display text-lg font-extrabold tracking-tight">TETHER</span>
-                <span className="mono-label ml-2 hidden text-moss/70 sm:inline">/ security console</span>
+                <span className="mono-label ml-2 hidden text-slate/70 sm:inline">/ security console</span>
               </div>
             </div>
 
@@ -113,8 +111,8 @@ export default function App() {
                   onClick={() => setWorkspace(ws.id)}
                   className={`px-3 py-1.5 font-mono text-[11px] uppercase tracking-widest transition-colors ${
                     workspace === ws.id
-                      ? "border border-signal bg-signal/10 text-signal"
-                      : "text-moss hover:text-fog"
+                      ? "border border-ice bg-ice/10 text-ice"
+                      : "text-slate hover:text-fog"
                   }`}
                 >
                   {ws.label}
@@ -126,15 +124,15 @@ export default function App() {
               <span className="hidden sm:block"><Clock /></span>
               <span
                 className={`mono-label hidden items-center gap-1.5 lg:flex ${
-                  bridge.status === "linked" ? "text-phos" : bridge.status === "error" ? "text-ember" : "text-moss"
+                  bridge.status === "linked" ? "text-ice" : bridge.status === "error" ? "text-ember" : "text-slate"
                 }`}
               >
-                <span className={`h-1.5 w-1.5 ${bridge.status === "linked" ? "bg-phos" : bridge.status === "error" ? "bg-ember" : "bg-glowamber animate-ledblink"}`} />
+                <span className={`h-1.5 w-1.5 ${bridge.status === "linked" ? "bg-ice" : bridge.status === "error" ? "bg-ember" : "bg-glowamber animate-ledblink"}`} />
                 {STATUS_WORD[bridge.status]}
               </span>
               <button
                 onClick={() => setReviewOpen(true)}
-                className="flex items-center gap-1.5 border border-signal bg-signal/10 px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-signal transition-colors hover:bg-signal hover:text-ink-950"
+                className="flex items-center gap-1.5 border border-ice bg-ice/10 px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ice transition-colors hover:bg-ice hover:text-ink-950"
                 title="Open the review brief"
               >
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2">
@@ -167,10 +165,10 @@ export default function App() {
                     setMobileNavOpen(false);
                   }}
                   className={`block w-full px-4 py-3 text-left font-mono text-xs uppercase tracking-widest ${
-                    workspace === ws.id ? "border-l-2 border-signal bg-signal/10 text-signal" : "text-moss hover:bg-ink-800"
+                    workspace === ws.id ? "border-l-2 border-ice bg-ice/10 text-ice" : "text-slate hover:bg-ink-800"
                   }`}
                 >
-                  <span className="mr-2 text-moss/50">{ws.short}</span>
+                  <span className="mr-2 text-slate/50">{ws.short}</span>
                   {ws.label}
                 </button>
               ))}
@@ -189,17 +187,17 @@ export default function App() {
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div>
                 <p className="font-display text-2xl font-extrabold text-ink-700">TETHER</p>
-                <p className="mt-1 font-mono text-[10px] text-moss">
+                <p className="mt-1 font-mono text-[10px] text-slate">
                   Device defense & recovery console · v2.0
                 </p>
               </div>
-              <div className="font-mono text-[10px] text-moss">
+              <div className="font-mono text-[10px] text-slate">
                 <p>WebRTC · PeerJS · AES-256-GCM</p>
                 <p>Local-first · Privacy-first</p>
               </div>
             </div>
             <div className="mt-6 border-t border-line pt-4">
-              <p className="text-center font-mono text-[10px] text-moss/60">
+              <p className="text-center font-mono text-[10px] text-slate/60">
                 ⚠ Browser pages cannot access Android system settings. For full device defense, a native Android companion app is required.
               </p>
             </div>

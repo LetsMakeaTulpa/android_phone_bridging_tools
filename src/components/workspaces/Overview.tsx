@@ -1,12 +1,8 @@
-/* ============================================================================
- * TETHER OVERVIEW — Security operations dashboard
- * ============================================================================ */
-
+import { useEffect, useState } from "react";
 import type { Bridge } from "../../hooks/useBridge";
 import { useBattery, useGeolocation, useNetwork, useVisibility } from "../../hooks/useSensors";
 import { getCommands, getEvents, getIdentity, type DeviceIdentity } from "../../lib/core";
 import { Card, Metric, SectionHeader, StatusPill, Timeline, type TimelineItem } from "../ui";
-import { useEffect, useState } from "react";
 
 export default function Overview({ bridge }: { bridge: Bridge }) {
   const battery = useBattery();
@@ -24,7 +20,6 @@ export default function Overview({ bridge }: { bridge: Bridge }) {
   const recentEvents = events.slice(0, 5);
   const pendingCommands = commands.filter((c) => c.status === "pending");
 
-  // Security posture score (simplified)
   const postureFactors = [
     { label: "Device paired", ok: bridge.status === "linked" },
     { label: "Network online", ok: network.online },
@@ -92,26 +87,26 @@ export default function Overview({ bridge }: { bridge: Bridge }) {
           {identity ? (
             <dl className="space-y-2 font-mono text-xs">
               <div className="flex justify-between">
-                <dt className="text-moss">Name</dt>
+                <dt className="text-slate">Name</dt>
                 <dd className="text-fog">{identity.name}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-moss">IMEI</dt>
+                <dt className="text-slate">IMEI</dt>
                 <dd className="text-fog">{identity.imei ? "•••••••••••••••" : "Not set"}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-moss">Serial</dt>
+                <dt className="text-slate">Serial</dt>
                 <dd className="text-fog">{identity.serial ? "••••••••" : "Not set"}</dd>
               </div>
               <div className="flex justify-between">
-                <dt className="text-moss">Last seen</dt>
+                <dt className="text-slate">Last seen</dt>
                 <dd className="text-fog">
                   {identity.lastSeen ? new Date(identity.lastSeen).toLocaleString() : "Never"}
                 </dd>
               </div>
             </dl>
           ) : (
-            <p className="py-4 text-center text-xs text-moss">
+            <p className="py-4 text-center text-xs text-slate">
               Configure device identity in Settings to enable recovery features
             </p>
           )}
@@ -129,26 +124,26 @@ export default function Overview({ bridge }: { bridge: Bridge }) {
             <div className="space-y-2">
               <dl className="font-mono text-xs">
                 <div className="flex justify-between">
-                  <dt className="text-moss">Coordinates</dt>
+                  <dt className="text-slate">Coordinates</dt>
                   <dd className="text-fog">
                     {geo.position.lat.toFixed(5)}, {geo.position.lon.toFixed(5)}
                   </dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-moss">Accuracy</dt>
+                  <dt className="text-slate">Accuracy</dt>
                   <dd className="text-fog">±{Math.round(geo.position.accuracy)}m</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt className="text-moss">Updated</dt>
+                  <dt className="text-slate">Updated</dt>
                   <dd className="text-fog">{new Date(geo.position.timestamp).toLocaleTimeString()}</dd>
                 </div>
               </dl>
-              <p className="text-[10px] text-moss/60">
+              <p className="text-[10px] text-slate/60">
                 ⚠ Location only available while page is open and in foreground
               </p>
             </div>
           ) : (
-            <p className="py-4 text-center text-xs text-moss">
+            <p className="py-4 text-center text-xs text-slate">
               {geo.error || "Location not available. Grant permission in Settings."}
             </p>
           )}
@@ -167,14 +162,14 @@ export default function Overview({ bridge }: { bridge: Bridge }) {
               {pendingCommands.slice(0, 5).map((cmd) => (
                 <li key={cmd.id} className="border border-line bg-ink-900/50 p-2">
                   <p className="font-mono text-xs text-fog">{cmd.type}</p>
-                  <p className="mt-0.5 text-[10px] text-moss">
+                  <p className="mt-0.5 text-[10px] text-slate">
                     Queued {new Date(cmd.createdAt).toLocaleTimeString()}
                   </p>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="py-4 text-center text-xs text-moss">No pending commands</p>
+            <p className="py-4 text-center text-xs text-slate">No pending commands</p>
           )}
         </Card>
 
@@ -183,7 +178,7 @@ export default function Overview({ bridge }: { bridge: Bridge }) {
           {timelineItems.length > 0 ? (
             <Timeline items={timelineItems} />
           ) : (
-            <p className="py-4 text-center text-xs text-moss">No security events recorded</p>
+            <p className="py-4 text-center text-xs text-slate">No security events recorded</p>
           )}
         </Card>
       </div>
@@ -194,7 +189,7 @@ export default function Overview({ bridge }: { bridge: Bridge }) {
           <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {postureFactors.map((f) => (
               <div key={f.label} className="flex items-center gap-2 border border-line bg-ink-900/50 p-2">
-                <span className={`h-2 w-2 ${f.ok ? "bg-phos" : "bg-moss/40"}`} />
+                <span className={`h-2 w-2 ${f.ok ? "bg-ice" : "bg-slate/40"}`} />
                 <span className="text-xs text-fog">{f.label}</span>
                 <StatusPill tone={f.ok ? "confirmed" : "unavailable"} label={f.ok ? "OK" : "NO"} size="xs" />
               </div>

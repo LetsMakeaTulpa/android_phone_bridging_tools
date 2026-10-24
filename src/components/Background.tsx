@@ -48,7 +48,7 @@ export default function Background({ status }: { status: LinkStatus }) {
     }));
 
     const colors = {
-      mint: "127,224,167",
+      mint: "77,212,255", // ice blue
       orange: "255,122,69",
       amber: "242,193,78",
     };
