@@ -1,7 +1,3 @@
-/* ============================================================================
- * TETHER RECOVERY — Stolen device response workflow
- * ============================================================================ */
-
 import { useState } from "react";
 import type { Bridge } from "../../hooks/useBridge";
 import { addEvent, createCommand, getIdentity, type DeviceIdentity } from "../../lib/core";
@@ -40,10 +36,7 @@ export default function Recovery({ bridge }: { bridge: Bridge }) {
   };
 
   const completeStep = (stepId: string) => {
-    setState((s) => ({
-      ...s,
-      stepsCompleted: [...s.stepsCompleted, stepId],
-    }));
+    setState((s) => ({ ...s, stepsCompleted: [...s.stepsCompleted, stepId] }));
     addEvent("recovery.step.completed", "info", "user", "confirmed", `Step completed: ${stepId}`);
   };
 
@@ -78,11 +71,7 @@ export default function Recovery({ bridge }: { bridge: Bridge }) {
   const timeline = state.incidentActive
     ? [
         { ts: state.incidentTime!, label: "Recovery incident started", detail: state.lastKnownStatus, tone: "critical" as const },
-        ...state.stepsCompleted.map((stepId) => ({
-          ts: Date.now(),
-          label: `Step completed: ${stepId}`,
-          tone: "confirmed" as const,
-        })),
+        ...state.stepsCompleted.map((stepId) => ({ ts: Date.now(), label: `Step completed: ${stepId}`, tone: "confirmed" as const })),
       ]
     : [];
 
@@ -92,19 +81,12 @@ export default function Recovery({ bridge }: { bridge: Bridge }) {
         number="RECOVERY"
         title="Stolen Device Response"
         subtitle="Guided workflow for responding to a theft incident. Follow steps in order."
-        right={
-          state.incidentActive ? (
-            <StatusPill tone="critical" label="INCIDENT ACTIVE" />
-          ) : (
-            <StatusPill tone="unknown" label="STANDBY" />
-          )
-        }
+        right={state.incidentActive ? <StatusPill tone="critical" label="INCIDENT ACTIVE" /> : <StatusPill tone="unknown" label="STANDBY" />}
       />
 
-      {/* Incident status */}
       {!state.incidentActive ? (
         <Card title="INITIATE RECOVERY">
-          <p className="mb-4 text-sm text-moss">
+          <p className="mb-4 text-sm text-slate">
             If your device has been stolen, start the recovery process. This will guide you through
             securing your accounts and attempting to locate or recover your device.
           </p>
@@ -117,21 +99,19 @@ export default function Recovery({ bridge }: { bridge: Bridge }) {
         </Card>
       ) : (
         <>
-          {/* Incident header */}
           <div className="mb-6 border-2 border-ember bg-ember/10 p-4">
             <div className="flex items-center justify-between">
               <div>
                 <p className="font-display text-lg font-bold text-ember">⚠ RECOVERY INCIDENT ACTIVE</p>
-                <p className="mt-1 text-xs text-moss">
+                <p className="mt-1 text-xs text-slate">
                   Started: {state.incidentTime ? new Date(state.incidentTime).toLocaleString() : "—"}
                 </p>
-                <p className="text-xs text-moss">Last status: {state.lastKnownStatus}</p>
+                <p className="text-xs text-slate">Last status: {state.lastKnownStatus}</p>
               </div>
               <StatusPill tone="critical" label="ACTIVE" />
             </div>
           </div>
 
-          {/* Quick actions */}
           <div className="mb-6 grid gap-3 sm:grid-cols-2">
             <Card title="QUICK ACTIONS">
               <div className="space-y-2">
@@ -145,29 +125,24 @@ export default function Recovery({ bridge }: { bridge: Bridge }) {
                 <button
                   onClick={sendRecoveryMessage}
                   disabled={bridge.status !== "linked" || !identity?.recoveryMessage}
-                  className="hard-btn w-full border border-signal bg-signal/10 px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-signal disabled:opacity-40"
+                  className="hard-btn w-full border border-ice bg-ice/10 px-4 py-2 font-mono text-xs font-bold uppercase tracking-widest text-ice disabled:opacity-40"
                 >
                   💬 Send Recovery Message
                 </button>
-                <p className="text-[10px] text-moss/60">
+                <p className="text-[10px] text-slate/60">
                   Actions only work if device is reachable and page is open
                 </p>
               </div>
             </Card>
 
             <Card title="GOOGLE FIND HUB">
-              <p className="mb-3 text-xs text-moss">
+              <p className="mb-3 text-xs text-slate">
                 Use Google's official tools to locate, lock, or erase your device remotely.
               </p>
-              <ExternalLink
-                href="https://www.google.com/android/find"
-                label="Open Find Hub"
-                description="Locate, lock, or erase"
-              />
+              <ExternalLink href="https://www.google.com/android/find" label="Open Find Hub" description="Locate, lock, or erase" />
             </Card>
           </div>
 
-          {/* Recovery steps */}
           <Card title="RECOVERY CHECKLIST">
             <div className="space-y-2">
               {steps.map((step, i) => {
@@ -176,26 +151,20 @@ export default function Recovery({ bridge }: { bridge: Bridge }) {
                   <div
                     key={step.id}
                     className={`flex items-start gap-3 border p-3 transition-colors ${
-                      completed ? "border-phos/40 bg-phos/5" : "border-line bg-ink-900/50"
+                      completed ? "border-ice/40 bg-ice/5" : "border-line bg-ink-900/50"
                     }`}
                   >
                     <div className="flex h-6 w-6 shrink-0 items-center justify-center border font-mono text-xs font-bold">
-                      {completed ? (
-                        <span className="text-phos">✓</span>
-                      ) : (
-                        <span className="text-moss">{i + 1}</span>
-                      )}
+                      {completed ? <span className="text-ice">✓</span> : <span className="text-slate">{i + 1}</span>}
                     </div>
                     <div className="flex-1">
-                      <p className={`text-sm font-medium ${completed ? "text-phos" : "text-fog"}`}>
-                        {step.label}
-                      </p>
-                      <p className="mt-0.5 text-xs text-moss">{step.description}</p>
+                      <p className={`text-sm font-medium ${completed ? "text-ice" : "text-fog"}`}>{step.label}</p>
+                      <p className="mt-0.5 text-xs text-slate">{step.description}</p>
                     </div>
                     {!completed && (
                       <button
                         onClick={() => completeStep(step.id)}
-                        className="shrink-0 border border-line bg-ink-800 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-moss hover:border-phos hover:text-phos"
+                        className="shrink-0 border border-line bg-ink-800 px-3 py-1 font-mono text-[10px] uppercase tracking-widest text-slate hover:border-ice hover:text-ice"
                       >
                         Complete
                       </button>
@@ -206,7 +175,6 @@ export default function Recovery({ bridge }: { bridge: Bridge }) {
             </div>
           </Card>
 
-          {/* Timeline */}
           <div className="mt-6">
             <Card title="RECOVERY TIMELINE">
               <Timeline items={timeline} />
@@ -215,17 +183,13 @@ export default function Recovery({ bridge }: { bridge: Bridge }) {
         </>
       )}
 
-      {/* Confirmation dialog */}
       <ConfirmDialog
         open={showConfirm}
         title="Start Recovery Incident?"
         description="This will initiate the stolen device recovery workflow. You'll be guided through securing your accounts and attempting to locate your device."
         confirmLabel="Start Incident"
         tone="critical"
-        onConfirm={() => {
-          startIncident();
-          setShowConfirm(false);
-        }}
+        onConfirm={() => { startIncident(); setShowConfirm(false); }}
         onCancel={() => setShowConfirm(false)}
       />
     </div>

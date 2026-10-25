@@ -1,7 +1,3 @@
-/* ============================================================================
- * TETHER INVESTIGATE — Security event ledger and forensics
- * ============================================================================ */
-
 import { useState } from "react";
 import { clearEvents, exportEvents, getEvents, type SecurityEvent } from "../../lib/core";
 import { Card, ConfirmDialog, SectionHeader, StatusPill, TabBar } from "../ui";
@@ -53,22 +49,17 @@ export default function Investigate() {
         }
       />
 
-      {/* Warning */}
       <div className="mb-6 border-l-4 border-glowamber bg-glowamber/10 p-4">
         <p className="text-sm font-bold text-glowamber">⚠ Limited Visibility</p>
-        <p className="mt-1 text-xs text-moss">
+        <p className="mt-1 text-xs text-slate">
           This ledger records events observable from the browser: pairing, commands, connection changes.
           It cannot observe Android system events, app launches, or OS-level changes without a native companion app.
         </p>
       </div>
 
-      {/* Controls */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <TabBar
-          tabs={[
-            { id: "list", label: "List" },
-            { id: "timeline", label: "Timeline" },
-          ]}
+          tabs={[{ id: "list", label: "List" }, { id: "timeline", label: "Timeline" }]}
           active={view}
           onChange={(v) => setView(v as "list" | "timeline")}
         />
@@ -78,63 +69,50 @@ export default function Investigate() {
           placeholder="Search events..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border border-line bg-ink-900 px-3 py-2 font-mono text-xs text-fog focus:border-signal focus:outline-none"
+          className="border border-line bg-ink-900 px-3 py-2 font-mono text-xs text-fog focus:border-ice focus:outline-none"
         />
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value as typeof filter)}
-          className="border border-line bg-ink-900 px-3 py-2 font-mono text-xs text-fog focus:border-signal focus:outline-none"
+          className="border border-line bg-ink-900 px-3 py-2 font-mono text-xs text-fog focus:border-ice focus:outline-none"
         >
           <option value="all">All severities</option>
           <option value="critical">Critical only</option>
           <option value="warning">Warnings only</option>
           <option value="info">Info only</option>
         </select>
-        <button
-          onClick={doExport}
-          className="hard-btn border border-signal bg-signal/10 px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-signal"
-        >
+        <button onClick={doExport} className="hard-btn border border-ice bg-ice/10 px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-ice">
           Export JSON
         </button>
-        <button
-          onClick={() => setShowClear(true)}
-          className="hard-btn border border-ember/50 px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-ember"
-        >
+        <button onClick={() => setShowClear(true)} className="hard-btn border border-ember/50 px-3 py-2 font-mono text-[10px] uppercase tracking-widest text-ember">
           Clear All
         </button>
       </div>
 
-      {/* Events */}
       <Card title={`EVENTS (${filtered.length})`}>
         {filtered.length === 0 ? (
-          <p className="py-10 text-center text-xs text-moss">No events match your filter</p>
+          <p className="py-10 text-center text-xs text-slate">No events match your filter</p>
         ) : view === "list" ? (
           <div className="max-h-[600px] overflow-y-auto">
             <table className="w-full text-left text-xs">
               <thead className="sticky top-0 bg-ink-900">
                 <tr className="border-b border-line">
-                  <th className="p-2 font-mono text-moss">Time</th>
-                  <th className="p-2 font-mono text-moss">Type</th>
-                  <th className="p-2 font-mono text-moss">Severity</th>
-                  <th className="p-2 font-mono text-moss">Source</th>
-                  <th className="p-2 font-mono text-moss">Details</th>
+                  <th className="p-2 font-mono text-slate">Time</th>
+                  <th className="p-2 font-mono text-slate">Type</th>
+                  <th className="p-2 font-mono text-slate">Severity</th>
+                  <th className="p-2 font-mono text-slate">Source</th>
+                  <th className="p-2 font-mono text-slate">Details</th>
                 </tr>
               </thead>
               <tbody>
                 {filtered.map((e) => (
                   <tr key={e.id} className="border-b border-line/50 hover:bg-ink-800/50">
-                    <td className="p-2 font-mono text-[10px] text-moss/70">
-                      {new Date(e.ts).toLocaleString()}
-                    </td>
+                    <td className="p-2 font-mono text-[10px] text-slate/70">{new Date(e.ts).toLocaleString()}</td>
                     <td className="p-2 font-mono text-fog">{e.type}</td>
                     <td className="p-2">
-                      <StatusPill
-                        tone={e.severity === "critical" ? "critical" : e.severity === "warning" ? "warning" : "confirmed"}
-                        label={e.severity.toUpperCase()}
-                        size="xs"
-                      />
+                      <StatusPill tone={e.severity === "critical" ? "critical" : e.severity === "warning" ? "warning" : "confirmed"} label={e.severity.toUpperCase()} size="xs" />
                     </td>
-                    <td className="p-2 font-mono text-moss">{e.source}</td>
+                    <td className="p-2 font-mono text-slate">{e.source}</td>
                     <td className="p-2 text-fog/80">{e.details}</td>
                   </tr>
                 ))}
@@ -145,17 +123,15 @@ export default function Investigate() {
           <ol className="relative space-y-0 border-l-2 border-line pl-6">
             {filtered.map((e) => (
               <li key={e.id} className="relative py-3">
-                <span
-                  className={`absolute -left-[30px] top-4 h-3 w-3 border-2 border-ink-900 ${
-                    e.severity === "critical" ? "bg-ember" : e.severity === "warning" ? "bg-glowamber" : "bg-phos"
-                  }`}
-                />
-                <p className="font-mono text-[10px] text-moss/60">{new Date(e.ts).toLocaleString()}</p>
+                <span className={`absolute -left-[30px] top-4 h-3 w-3 border-2 border-ink-900 ${
+                  e.severity === "critical" ? "bg-ember" : e.severity === "warning" ? "bg-glowamber" : "bg-ice"
+                }`} />
+                <p className="font-mono text-[10px] text-slate/60">{new Date(e.ts).toLocaleString()}</p>
                 <p className="text-sm font-medium text-fog">{e.type}</p>
-                <p className="mt-0.5 text-xs text-moss">{e.details}</p>
+                <p className="mt-0.5 text-xs text-slate">{e.details}</p>
                 <div className="mt-1 flex gap-2">
                   <StatusPill tone={e.severity === "critical" ? "critical" : e.severity === "warning" ? "warning" : "confirmed"} label={e.severity} size="xs" />
-                  <span className="font-mono text-[10px] text-moss">{e.source} · {e.confidence}</span>
+                  <span className="font-mono text-[10px] text-slate">{e.source} · {e.confidence}</span>
                 </div>
               </li>
             ))}

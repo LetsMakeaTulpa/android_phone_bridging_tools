@@ -255,7 +255,7 @@ export default function ReviewBrief({ open, onClose }: { open: boolean; onClose:
             <button
               onClick={onClose}
               aria-label="Close review brief"
-              className="flex h-8 w-8 items-center justify-center border border-line text-moss transition-colors hover:border-ember hover:text-ember"
+              className="flex h-8 w-8 items-center justify-center border border-line text-slate transition-colors hover:border-ember hover:text-ember"
             >
               <IconX size={16} />
             </button>
