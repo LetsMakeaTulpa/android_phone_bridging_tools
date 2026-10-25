@@ -109,9 +109,27 @@ const STEPS: OnboardingStep[] = [
     ),
   },
   {
+    id: "lockdown",
+    title: "Anti-Theft Lockdown",
+    description: "If your phone is stolen, use Lockdown to block account changes, disable settings, and make the device useless to the thief. Requires the TETHER Android companion app for enforcement.",
+    visual: (
+      <div className="flex h-32 items-center justify-center border border-ember/30 bg-ember/5">
+        <div className="text-center">
+          <div className="mb-2 inline-flex h-12 w-12 items-center justify-center border-2 border-ember bg-ember/20">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-ember">
+              <rect x="3" y="11" width="18" height="11" rx="2" />
+              <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+            </svg>
+          </div>
+          <p className="font-mono text-xs text-ember">Lockdown Ready</p>
+        </div>
+      </div>
+    ),
+  },
+  {
     id: "recovery-ready",
     title: "You're Ready",
-    description: "TETHER is now monitoring your device. If your phone is stolen, go to Recovery to initiate the response workflow. Use Investigate to review security events, and Evidence to generate incident reports.",
+    description: "TETHER is now monitoring your device. If your phone is stolen, go to Recovery to initiate the response workflow, then use Lockdown to brick the device. Use Investigate to review security events, and Evidence to generate incident reports.",
     visual: (
       <div className="flex h-32 items-center justify-center border border-ice/30 bg-ice/5">
         <div className="text-center">

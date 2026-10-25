@@ -16,13 +16,15 @@ import Device from "./components/workspaces/Device";
 import Investigate from "./components/workspaces/Investigate";
 import Evidence from "./components/workspaces/Evidence";
 import Settings from "./components/workspaces/Settings";
+import Lockdown from "./components/workspaces/Lockdown";
 
-type WorkspaceId = "overview" | "guard" | "recovery" | "device" | "investigate" | "evidence" | "settings";
+type WorkspaceId = "overview" | "guard" | "recovery" | "device" | "investigate" | "evidence" | "settings" | "lockdown";
 
 const WORKSPACES: Array<{ id: WorkspaceId; label: string; short: string }> = [
   { id: "overview", label: "Overview", short: "OVR" },
   { id: "guard", label: "Guard", short: "GRD" },
   { id: "recovery", label: "Recovery", short: "REC" },
+  { id: "lockdown", label: "Lockdown", short: "LKD" },
   { id: "device", label: "Device", short: "DEV" },
   { id: "investigate", label: "Investigate", short: "INV" },
   { id: "evidence", label: "Evidence", short: "EVD" },
@@ -93,6 +95,8 @@ export default function App() {
         return <Guard />;
       case "recovery":
         return <Recovery bridge={bridge} />;
+      case "lockdown":
+        return <Lockdown bridge={bridge} />;
       case "device":
         return <Device bridge={bridge} />;
       case "investigate":
