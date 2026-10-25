@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import Background from "./components/Background";
+import HelpCenter from "./components/HelpCenter";
+import Onboarding from "./components/Onboarding";
 import ReviewBrief from "./components/ReviewBrief";
 import Toasts from "./components/Toasts";
 import { useBridge, type LinkStatus } from "./hooks/useBridge";
@@ -53,6 +55,22 @@ export default function App() {
   const [workspace, setWorkspace] = useState<WorkspaceId>("overview");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  // Check if onboarding has been completed
+  useEffect(() => {
+    const onboardingComplete = localStorage.getItem("tether:onboarding-complete");
+    if (!onboardingComplete) {
+      setShowOnboarding(true);
+    }
+  }, []);
+
+  const completeOnboarding = () => {
+    localStorage.setItem("tether:onboarding-complete", "true");
+    setShowOnboarding(false);
+    addEvent("onboarding.completed", "info", "user", "confirmed", "Onboarding completed");
+  };
 
   // Expire old commands periodically
   useEffect(() => {
@@ -131,12 +149,24 @@ export default function App() {
                 {STATUS_WORD[bridge.status]}
               </span>
               <button
-                onClick={() => setReviewOpen(true)}
+                onClick={() => setHelpOpen(true)}
                 className="flex items-center gap-1.5 border border-ice bg-ice/10 px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ice transition-colors hover:bg-ice hover:text-ink-950"
+                title="Help & guides"
+              >
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01" />
+                </svg>
+                <span className="hidden sm:inline">Help</span>
+              </button>
+              <button
+                onClick={() => setReviewOpen(true)}
+                className="flex items-center gap-1.5 border border-signal bg-signal/10 px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-signal transition-colors hover:bg-signal hover:text-ink-950"
                 title="Open the review brief"
               >
                 <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="M4 4h16v16H4z" />
+                  <path d="M8 8h8M8 12h8M8 16h5" />
                 </svg>
                 <span className="hidden sm:inline">Review</span>
               </button>
@@ -204,6 +234,8 @@ export default function App() {
           </div>
         </footer>
       </div>
+      {showOnboarding && <Onboarding onComplete={completeOnboarding} />}
+      {helpOpen && <HelpCenter onClose={() => setHelpOpen(false)} />}
       <ReviewBrief open={reviewOpen} onClose={() => setReviewOpen(false)} />
       <Toasts />
     </div>
