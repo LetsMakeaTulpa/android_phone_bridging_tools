@@ -1,9 +1,13 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Background from "./components/Background";
 import HelpCenter from "./components/HelpCenter";
 import Onboarding from "./components/Onboarding";
 import ReviewBrief from "./components/ReviewBrief";
 import Toasts from "./components/Toasts";
+import CommandPalette from "./components/CommandPalette";
+import QuickActions from "./components/QuickActions";
+import NotificationProvider, { notify } from "./components/NotificationProvider";
+import ErrorBoundary from "./components/ErrorBoundary";
 import { useBridge, type LinkStatus } from "./hooks/useBridge";
 import { addEvent, expireOldCommands } from "./lib/core";
 import { IconBolt } from "./components/icons";
@@ -59,6 +63,7 @@ export default function App() {
   const [reviewOpen, setReviewOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   // Check if onboarding has been completed
   useEffect(() => {
@@ -66,6 +71,56 @@ export default function App() {
     if (!onboardingComplete) {
       setShowOnboarding(true);
     }
+  }, []);
+
+  // Keyboard shortcuts
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Cmd/Ctrl + K for command palette
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setCommandPaletteOpen(true);
+      }
+      // Number keys for workspace navigation (when not in input)
+      if (!e.metaKey && !e.ctrlKey && !e.altKey && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        const num = parseInt(e.key);
+        if (num >= 1 && num <= 8) {
+          const ws = WORKSPACES[num - 1];
+          if (ws) {
+            setWorkspace(ws.id);
+            notify({ type: 'info', title: `Navigated to ${ws.label}` });
+          }
+        }
+      }
+      // Escape to close modals
+      if (e.key === 'Escape') {
+        setCommandPaletteOpen(false);
+        setHelpOpen(false);
+        setReviewOpen(false);
+        setMobileNavOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Export all data
+  const handleExport = useCallback(() => {
+    const data = {
+      events: JSON.parse(localStorage.getItem('tether:events') || '[]'),
+      commands: JSON.parse(localStorage.getItem('tether:commands') || '[]'),
+      identity: localStorage.getItem('tether:identity'),
+      exportedAt: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tether-full-export-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    notify({ type: 'success', title: 'Data exported successfully' });
   }, []);
 
   const completeOnboarding = () => {
@@ -152,6 +207,18 @@ export default function App() {
                 <span className={`h-1.5 w-1.5 ${bridge.status === "linked" ? "bg-ice" : bridge.status === "error" ? "bg-ember" : "bg-glowamber animate-ledblink"}`} />
                 {STATUS_WORD[bridge.status]}
               </span>
+              <button
+                onClick={() => setCommandPaletteOpen(true)}
+                className="hidden md:flex items-center gap-1.5 border border-line bg-ink-850 px-2.5 py-1.5 font-mono text-[10px] text-slate hover:border-ice hover:text-ice transition-colors"
+                title="Command palette (Ctrl+K)"
+              >
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2">
+                  <circle cx="11" cy="11" r="8" />
+                  <path d="m21 21-4.35-4.35" />
+                </svg>
+                <span className="hidden lg:inline">Search</span>
+                <kbd className="hidden lg:inline-flex px-1 text-[9px] bg-ink-800 border border-line rounded">⌘K</kbd>
+              </button>
               <button
                 onClick={() => setHelpOpen(true)}
                 className="flex items-center gap-1.5 border border-ice bg-ice/10 px-2.5 py-1.5 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-ice transition-colors hover:bg-ice hover:text-ink-950"
@@ -241,6 +308,20 @@ export default function App() {
       {showOnboarding && <Onboarding onComplete={completeOnboarding} />}
       {helpOpen && <HelpCenter onClose={() => setHelpOpen(false)} />}
       <ReviewBrief open={reviewOpen} onClose={() => setReviewOpen(false)} />
+      <CommandPalette
+        isOpen={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+        onNavigate={(ws) => {
+          setWorkspace(ws as WorkspaceId);
+          setCommandPaletteOpen(false);
+          notify({ type: 'info', title: `Navigated to ${ws}` });
+        }}
+      />
+      <QuickActions
+        onNavigate={(ws) => setWorkspace(ws as WorkspaceId)}
+        onExport={handleExport}
+        onLockdown={() => setWorkspace('lockdown')}
+      />
       <Toasts />
     </div>
   );
